@@ -10,7 +10,7 @@ jobs:
     # executes eng-docs-toolkit's current main branch inside a job holding
     # pull-requests:write). Bump by hand when you upgrade the plugin;
     # re-running the setup script does not touch this file once it exists.
-    uses: codeforamerica/eng-docs-toolkit/.github/workflows/check-handbook-impact.yml@__TOOLKIT_REF__
+    uses: codeforamerica/eng-docs-toolkit-public/.github/workflows/check-handbook-impact.yml@__TOOLKIT_REF__
     with:
       pr_number: ${{ github.event.pull_request.number }}
       base_ref: ${{ github.event.pull_request.base.ref }}

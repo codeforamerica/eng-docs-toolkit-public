@@ -184,13 +184,13 @@ The env is named `eng-docs`. Update it later with `conda env update -f .claude/p
 This repo ships its own `.claude-plugin/marketplace.json`, so no manual file editing is needed:
 
 ```
-/plugin marketplace add codeforamerica/eng-docs-toolkit
+/plugin marketplace add codeforamerica/eng-docs-toolkit-public
 /plugin install eng-docs-toolkit@eng-docs-toolkit
 ```
 
 Both commands have non-interactive CLI equivalents (`claude plugin marketplace add ...` / `claude plugin install ...`) if you're wiring this into a setup script or CI. Adding a marketplace is just a pointer to this repo — nothing is published anywhere centrally, and normal git auth (SSH key, PAT, org membership) still gates access the same way `git clone` would if this were ever a private repo.
 
-**One prerequisite:** if your org restricts which marketplaces can be added via the `strictKnownMarketplaces` managed setting, ask whoever administers that config to allowlist `codeforamerica/eng-docs-toolkit` first — otherwise the `add` command is blocked by policy before it touches the network.
+**One prerequisite:** if your org restricts which marketplaces can be added via the `strictKnownMarketplaces` managed setting, ask whoever administers that config to allowlist `codeforamerica/eng-docs-toolkit-public` first — otherwise the `add` command is blocked by policy before it touches the network.
 
 Updates aren't automatic; run `/plugin marketplace update` to pull in new plugin versions.
 
@@ -200,7 +200,7 @@ If your org doesn't use the plugin marketplace yet:
 
 ```bash
 mkdir -p .claude/plugins
-git clone https://github.com/codeforamerica/eng-docs-toolkit .claude/plugins/eng-docs-toolkit
+git clone https://github.com/codeforamerica/eng-docs-toolkit-public .claude/plugins/eng-docs-toolkit
 ```
 
 Then add to your project's `.claude/settings.json` (create it if needed):
@@ -214,7 +214,7 @@ Then add to your project's `.claude/settings.json` (create it if needed):
 Add `.claude/plugins/` to your `.gitignore` if you don't want the plugin checked in, or use a submodule for version pinning:
 
 ```bash
-git submodule add https://github.com/codeforamerica/eng-docs-toolkit .claude/plugins/eng-docs-toolkit
+git submodule add https://github.com/codeforamerica/eng-docs-toolkit-public .claude/plugins/eng-docs-toolkit
 ```
 
 **Verify `${CLAUDE_PLUGIN_ROOT}` actually resolves before relying on it.** Every script in this toolkit is invoked as `"${CLAUDE_PLUGIN_ROOT}/scripts/..."`, and whether that variable gets populated for a manually-referenced plugin (as opposed to a marketplace install) has varied across Claude Code versions. Ask Claude Code to run `echo $CLAUDE_PLUGIN_ROOT` right after installing — if it's empty, either update Claude Code, or fall back to the plugin's actual absolute path (e.g. `.claude/plugins/eng-docs-toolkit` resolved to a full path) when invoking any script until it's populated correctly.
@@ -383,7 +383,7 @@ on:
     types: [opened, synchronize]
 jobs:
   check:
-    uses: codeforamerica/eng-docs-toolkit/.github/workflows/check-handbook-impact.yml@v0.9.0
+    uses: codeforamerica/eng-docs-toolkit-public/.github/workflows/check-handbook-impact.yml@v0.9.0
     with:
       pr_number: ${{ github.event.pull_request.number }}
       base_ref: ${{ github.event.pull_request.base.ref }}
