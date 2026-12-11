@@ -1,0 +1,23 @@
+name: Lint
+on:
+  pull_request:
+jobs:
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: raven-actions/actionlint@v2
+
+  shell-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: bash -n every script
+        run: |
+          set -euo pipefail
+          status=0
+          while IFS= read -r -d '' f; do
+            echo "checking $f"
+            bash -n "$f" || status=1
+          done < <(find scripts -name '*.sh' -print0)
+          exit "$status"

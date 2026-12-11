@@ -1,0 +1,20 @@
+/*
+ * CfA brand colors for mkdocs-material, derived from
+ * skills/handbook-deck/brand.md so the handbook site and the deck never
+ * drift into two different color schemes. Do not hardcode hex codes
+ * elsewhere in this project's CSS — edit brand.md and re-run
+ * setup-handbook-site.sh instead (it won't overwrite this file once it
+ * exists, so re-run after deleting it if the brand palette changes).
+ */
+:root > * {
+  --md-primary-fg-color: #__PRIMARY__;
+  --md-primary-fg-color--light: #__PRIMARY_LIGHT__;
+  --md-primary-fg-color--dark: #__PRIMARY__;
+  --md-primary-bg-color: #ffffff;
+  --md-primary-bg-color--light: hsla(0, 0%, 100%, 0.7);
+
+  --md-accent-fg-color: #__ACCENT__;
+  --md-accent-fg-color--transparent: rgba(__ACCENT_R__, __ACCENT_G__, __ACCENT_B__, 0.1);
+  --md-accent-bg-color: #ffffff;
+  --md-accent-bg-color--light: hsla(0, 0%, 100%, 0.7);
+}

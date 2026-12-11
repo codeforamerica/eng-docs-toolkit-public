@@ -1,0 +1,11 @@
+{
+  "name": "eng-docs-toolkit",
+  "owner": { "name": "Code for America" },
+  "plugins": [
+    {
+      "name": "eng-docs-toolkit",
+      "source": "./",
+      "description": "Engineering docs toolkit: write the handbook, keep it accurate against the code, generate the deck."
+    }
+  ]
+}

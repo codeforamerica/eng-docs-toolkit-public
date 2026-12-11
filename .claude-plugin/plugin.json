@@ -1,0 +1,20 @@
+{
+  "name": "eng-docs-toolkit",
+  "version": "0.9.0",
+  "description": "A Claude Code plugin for engineering documentation: write the handbook, keep it accurate against the code, generate the deck.",
+  "author": {
+    "name": "Code for America",
+    "url": "https://codeforamerica.org"
+  },
+  "homepage": "https://github.com/codeforamerica/eng-docs-toolkit",
+  "repository": "https://github.com/codeforamerica/eng-docs-toolkit",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "keywords": [
+    "claude-code",
+    "agent-skills",
+    "documentation",
+    "mkdocs",
+    "pptxgenjs",
+    "code-for-america"
+  ]
+}

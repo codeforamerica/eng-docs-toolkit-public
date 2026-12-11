@@ -1,0 +1,18 @@
+# Conda environment for the eng-docs-toolkit deck pipeline.
+#
+# Create:   conda env create -f .claude/plugins/eng-docs-toolkit/environment.yml
+# Update:   conda env update -f .claude/plugins/eng-docs-toolkit/environment.yml --prune
+# Activate: conda activate eng-docs
+#
+# Only the Python side of the pipeline lives here — Pillow for the contact-sheet
+# QA loop. Node deps (pptxgenjs, sharp, react-icons) install per-project via
+# npm into the deck output directory's node_modules/. System tools (LibreOffice,
+# Poppler) install via brew / apt — see scripts/check-deps.sh.
+
+name: eng-docs
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pillow>=10.0
+  - pip

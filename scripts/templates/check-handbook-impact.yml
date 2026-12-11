@@ -1,0 +1,18 @@
+name: Check handbook impact
+on:
+  pull_request:
+    types: [opened, synchronize]
+jobs:
+  check:
+    # Pinned to the eng-docs-toolkit version installed when this file was
+    # generated (substituted by setup-handbook-site.sh, never @main — an
+    # unpinned reusable workflow here would mean every PR re-fetches and
+    # executes eng-docs-toolkit's current main branch inside a job holding
+    # pull-requests:write). Bump by hand when you upgrade the plugin;
+    # re-running the setup script does not touch this file once it exists.
+    uses: codeforamerica/eng-docs-toolkit/.github/workflows/check-handbook-impact.yml@__TOOLKIT_REF__
+    with:
+      pr_number: ${{ github.event.pull_request.number }}
+      base_ref: ${{ github.event.pull_request.base.ref }}
+      handbook_dir: __HANDBOOK_DIR__
+      toolkit_ref: __TOOLKIT_REF__

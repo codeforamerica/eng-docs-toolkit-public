@@ -1,0 +1,14 @@
+name: Deploy handbook site
+on:
+  push:
+    branches: [main]
+jobs:
+  deploy:
+    # Pinned to the eng-docs-toolkit version installed when this file was
+    # generated (substituted by setup-handbook-site.sh, never @main — an
+    # unpinned reusable workflow here would mean every push to this repo's
+    # main re-fetches and executes eng-docs-toolkit's current main branch
+    # inside a job holding pages:write + id-token:write). Bump by hand when
+    # you upgrade the plugin; re-running the setup script does not touch
+    # this file once it exists.
+    uses: codeforamerica/eng-docs-toolkit/.github/workflows/deploy-handbook-site.yml@__TOOLKIT_REF__

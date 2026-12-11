@@ -1,0 +1,107 @@
+name: Check handbook impact (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      pr_number:
+        required: true
+        type: number
+      base_ref:
+        # workflow_call input defaults can't reference `github.*` (GitHub
+        # rejects it as an unrecognized named-value at parse time) — the
+        # caller must pass this explicitly, e.g.
+        # base_ref: ${{ github.event.pull_request.base.ref }}
+        required: true
+        type: string
+      handbook_dir:
+        required: false
+        type: string
+        default: docs/engineer_handbook/chapters
+      toolkit_ref:
+        # Pin this to the SAME tag/ref used in the caller's `uses:` line.
+        # There is no reliable built-in way for a reusable workflow to
+        # introspect the ref it was called at (github.workflow_ref's
+        # behavior here is inconsistent across GitHub's own docs/changelog),
+        # so this has to be passed explicitly rather than inferred.
+        # REQUIRED, no default: a default of `main` would mean any caller
+        # who pins their `uses:` line but forgets this input still checks
+        # out and *executes* this repo's floating main branch inside a job
+        # holding pull-requests: write — silently, with no version bump ever
+        # showing up on the caller's side. Fail loudly instead of that.
+        required: true
+        type: string
+
+# INVARIANT: this workflow's trigger (via the caller, `pull_request:
+# [opened, synchronize]`) includes `synchronize`. Its only side effect is an
+# idempotent PR-comment PATCH/POST below — it never pushes a commit or opens
+# a PR. If that ever changes (e.g. an auto-fix commit step gets added), this
+# workflow would start retriggering itself on its own pushes. Don't add a
+# write-side-effecting step without re-deriving whether that invariant still
+# holds.
+permissions:
+  pull-requests: write
+  contents: read
+
+concurrency:
+  group: handbook-impact-${{ inputs.pr_number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out consuming repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check out eng-docs-toolkit
+        uses: actions/checkout@v4
+        with:
+          repository: codeforamerica/eng-docs-toolkit
+          ref: ${{ inputs.toolkit_ref }}
+          path: .eng-docs-toolkit
+
+      - name: Compute changed files
+        id: changed
+        # base_ref goes through env, not a direct ${{ }} splice into the
+        # script, so a value containing shell metacharacters is data, not
+        # code — the standard GitHub Actions script-injection mitigation.
+        # Today's documented caller (github.event.pull_request.base.ref) is
+        # already safe, but this is a reusable workflow other callers can
+        # wire differently; don't rely on every future caller getting that right.
+        env:
+          BASE_REF: ${{ inputs.base_ref }}
+        run: |
+          git fetch origin "$BASE_REF" --depth=1
+          git diff --name-only "origin/$BASE_REF"...HEAD > /tmp/changed-files.txt
+          echo "count=$(wc -l < /tmp/changed-files.txt | tr -d ' ')" >> "$GITHUB_OUTPUT"
+
+      - name: Run impact check
+        id: impact
+        if: steps.changed.outputs.count != '0'
+        env:
+          HANDBOOK_DIR_INPUT: ${{ inputs.handbook_dir }}
+        run: |
+          chmod +x .eng-docs-toolkit/scripts/check-handbook-impact.sh
+          REPORT="$(.eng-docs-toolkit/scripts/check-handbook-impact.sh "$HANDBOOK_DIR_INPUT" < /tmp/changed-files.txt)"
+          echo "found=$([ -n "$REPORT" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          # GITHUB_OUTPUT can't hold multiline values directly; write to a file instead.
+          echo "$REPORT" > /tmp/impact-report.md
+
+      - name: Post or update PR comment
+        if: steps.impact.outputs.found == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          MARKER="<!-- eng-docs-toolkit:handbook-impact -->"
+          BODY="$MARKER"$'\n\n'"$(cat /tmp/impact-report.md)"
+
+          EXISTING_ID="$(gh api "repos/${{ github.repository }}/issues/${{ inputs.pr_number }}/comments" \
+            --jq ".[] | select(.body | startswith(\"$MARKER\")) | .id" | head -1)"
+
+          if [ -n "$EXISTING_ID" ]; then
+            gh api "repos/${{ github.repository }}/issues/comments/$EXISTING_ID" -X PATCH -f body="$BODY"
+          else
+            gh api "repos/${{ github.repository }}/issues/${{ inputs.pr_number }}/comments" -X POST -f body="$BODY"
+          fi
