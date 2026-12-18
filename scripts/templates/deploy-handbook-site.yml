@@ -11,4 +11,4 @@ jobs:
     # inside a job holding pages:write + id-token:write). Bump by hand when
     # you upgrade the plugin; re-running the setup script does not touch
     # this file once it exists.
-    uses: codeforamerica/eng-docs-toolkit/.github/workflows/deploy-handbook-site.yml@__TOOLKIT_REF__
+    uses: codeforamerica/eng-docs-toolkit-public/.github/workflows/deploy-handbook-site.yml@__TOOLKIT_REF__

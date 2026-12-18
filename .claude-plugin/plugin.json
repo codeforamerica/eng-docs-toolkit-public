@@ -6,8 +6,8 @@
     "name": "Code for America",
     "url": "https://codeforamerica.org"
   },
-  "homepage": "https://github.com/codeforamerica/eng-docs-toolkit",
-  "repository": "https://github.com/codeforamerica/eng-docs-toolkit",
+  "homepage": "https://github.com/codeforamerica/eng-docs-toolkit-public",
+  "repository": "https://github.com/codeforamerica/eng-docs-toolkit-public",
   "license": "PolyForm-Noncommercial-1.0.0",
   "keywords": [
     "claude-code",

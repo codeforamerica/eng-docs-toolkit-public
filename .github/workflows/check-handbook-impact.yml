@@ -58,7 +58,7 @@ jobs:
       - name: Check out eng-docs-toolkit
         uses: actions/checkout@v4
         with:
-          repository: codeforamerica/eng-docs-toolkit
+          repository: codeforamerica/eng-docs-toolkit-public
           ref: ${{ inputs.toolkit_ref }}
           path: .eng-docs-toolkit
 
